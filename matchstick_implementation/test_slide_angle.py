@@ -1,6 +1,6 @@
 """Check that a box starts sliding exactly at the predicted critical angle.
 
-    ./run.sh my_research/test_slide_angle.py
+    ./run.sh matchstick_implementation/test_slide_angle.py
 
 A grainless box on a slope whose grain makes angle phi with the fall line starts sliding at
 alpha_c = atan(1 / hypot(cos(phi) / mu_t, sin(phi) / mu_b)). With no grain this reduces to

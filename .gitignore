@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# pytest
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Viewer state (written by imgui on shutdown)
+imgui.ini
+
+# Note: newton/ is a git clone of the Newton source and is intentionally
+# NOT ignored here -- it carries its own .git, so git handles it normally.

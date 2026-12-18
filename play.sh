@@ -15,8 +15,8 @@ MODE="${1:-run}"
 SCENE="${2:-suzanne}"
 VENV="$HOME/.venvs/polyscope"
 
-if [ ! -f "my_research/$SCENE.py" ]; then
-    echo "my_research/$SCENE.py not found. Scenes:" $(cd my_research && grep -l "^def build(" *.py | sed 's/\.py$//')
+if [ ! -f "matchstick_implementation/$SCENE.py" ]; then
+    echo "matchstick_implementation/$SCENE.py not found. Scenes:" $(cd matchstick_implementation && grep -l "^def build(" *.py | sed 's/\.py$//')
     exit 1
 fi
 
@@ -27,10 +27,10 @@ fi
 
 case "$MODE" in
 run)
-    exec ./run.sh "my_research/$SCENE.py"
+    exec ./run.sh "matchstick_implementation/$SCENE.py"
     ;;
 viewer)
-    exec ./run.sh "my_research/$SCENE.py" --viewer
+    exec ./run.sh "matchstick_implementation/$SCENE.py" --viewer
     ;;
 live)
     if ! "$VENV/bin/python" -c "import polyscope" 2>/dev/null; then
@@ -40,7 +40,7 @@ live)
     fi
 
     # Simulation in the background; stdin from /dev/null so it doesn't take the terminal
-    ./run.sh my_research/live_scene.py "$SCENE" --viewer </dev/null &
+    ./run.sh matchstick_implementation/live_scene.py "$SCENE" --viewer </dev/null &
 
     # Stop the simulation on any exit (window closed, Ctrl+C, error)
     stop_simulation() {
@@ -52,7 +52,7 @@ live)
     }
     trap stop_simulation EXIT
 
-    "$VENV/bin/python" my_research/live_view.py
+    "$VENV/bin/python" matchstick_implementation/live_view.py
     ;;
 *)
     echo "usage: $0 [run|viewer|live] [scene]"

@@ -1,7 +1,7 @@
 """Channelling: converging slope grain pulls a row of cubes together (paper Fig. 3).
 
-    ./run.sh my_research/channel.py
-    ./run.sh my_research/channel.py --viewer
+    ./run.sh matchstick_implementation/channel.py
+    ./run.sh matchstick_implementation/channel.py --viewer
 """
 
 from newton.solvers import matchstick as msk

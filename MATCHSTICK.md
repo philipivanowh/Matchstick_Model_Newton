@@ -13,7 +13,7 @@ DOI 10.1111/cgf.13885. PDF: https://www.cs.mcgill.ca/~kry/pubs/cgf2019/matchstic
 A working implementation of the paper's anisotropic friction, running on
 Newton's **MuJoCo** solver. Since 2026-12-01 it is part of the Newton clone itself,
 on the local branch `matchstick` (based on `49634863`, nothing committed yet): see
-section 13. `my_research/` holds the scenes, tests and the skiing game that use it.
+section 13. `matchstick_implementation/` holds the scenes, tests and the skiing game that use it.
 
 Surfaces get a "grain" direction. Objects slide easily along the grain and
 resist sliding across it. A grain field painted on a slope steers sliding
@@ -38,7 +38,7 @@ objects, reproducing the paper's Figure 3 (channelling, spreading, slaloming).
 Run anything:
 
 ```bash
-./run.sh my_research/channel.py --viewer
+./run.sh matchstick_implementation/channel.py --viewer
 ```
 
 Raw form (what run.sh does):
@@ -164,7 +164,7 @@ reuses frame and friction across substeps.
 
 ## 6. Files
 
-The model and solver are in Newton (section 13). The rest lives in `my_research/`:
+The model and solver are in Newton (section 13). The rest lives in `matchstick_implementation/`:
 
 | file | role |
 | --- | --- |
@@ -293,7 +293,7 @@ Fig. 3 after 3.5 s (Kamino / MuJoCo): channel width 0.30 / 0.29 m, spread width
 ## 11. Custom meshes with their own grain (added 2026-11-10)
 
 Any triangle mesh can be a sliding body with its own grain. The demo is `suzanne.py`,
-which uses Blender's Suzanne (`my_research/assets/suzanne.obj`, from
+which uses Blender's Suzanne (`matchstick_implementation/assets/suzanne.obj`, from
 alecjacobson/common-3d-test-models).
 
 | file | role |
@@ -356,13 +356,13 @@ partly sideways, the high cross-grain friction at off-centre contacts trips her.
 **Texture grain removed (2026-11-16).** A UV-texture grain mode (`TEXTURE`: grain and material
 read per contact from a researcher's `.bin` texture) was built and then removed at the user's
 request. Everything it used, plus the files as they were before the removal, is in
-`my_research/_removed_texture/` (see its README.txt).
+`matchstick_implementation/_removed_texture/` (see its README.txt).
 
 **Rewritten for readability (2026-11-16).** Every file was rewritten to be shorter and easier to
 read, with the same results (all scenes and tests print the same numbers as before). Unused parts
 were removed: the `TOWARD` and `AROUND` field modes, the `grain_gradient`, `grain_isolines` and
 `grain_from_faces` builders, and `scene_utils.add_static_box`. The files as they were before are in
-`my_research/_before_simplify/`.
+`matchstick_implementation/_before_simplify/`.
 
 ---
 
@@ -445,7 +445,7 @@ from newton.solvers import SolverMuJoCoMatchstick, matchstick
 | `docs/api/newton_solvers_matchstick.rst`, `docs/api/newton_solvers.rst` | API pages, written by `docs/generate_api.py` |
 | `changelog/+matchstick-friction-ced7d491.added.md` | changelog entry |
 
-Changes from the `my_research` version: `set_structure` is now `set_grain`, `has_structure`
+Changes from the `matchstick_implementation` version: `set_structure` is now `set_grain`, `has_structure`
 is `grain_type`, `field` is `grain_at`, and the mode constants are the `GrainType` enum.
 Meshes are read from Warp's own mesh instead of a copy. Points are moved with
 `wp.transform_*` instead of 4x4 matrices. The device data is rebuilt by `data()` after any change.
@@ -466,7 +466,7 @@ docker run --rm -v "$PWD":/workspace -v newton-warp-cache:/warp-cache -e PYTHONP
 ## 14. Grain textures, the simple way (2026-12-01)
 
 A grain texture is an image whose texels hold `(grain u, grain v, material id)`. The file
-layout is the texture-authoring script's (`_removed_texture/my_research/tools/obj_grain_texture.py`):
+layout is the texture-authoring script's (`_removed_texture/matchstick_implementation/tools/obj_grain_texture.py`):
 int32 `(width, height, 3)`, then float32 texels `(height, width, 3)`, row 0 at `v = 0`.
 `load_grain_texture` and `save_grain_texture` read and write it;
 `grain_texture_from_function(fn, width, height)` makes one from a formula.
@@ -489,8 +489,8 @@ Back then that brought Suzanne's contact-vertex error from ~15 deg (plain averag
 ## 15. The skiing game (2026-12-01)
 
 ```bash
-./play.sh live ski             # play in Polyscope: left/right arrows turn the skis
-./run.sh my_research/ski.py    # autopilot, with matchstick and with round friction
+./play.sh live ski                           # play in Polyscope: left/right arrows turn the skis
+./run.sh matchstick_implementation/ski.py    # autopilot, with matchstick and with round friction
 ```
 
 Each ski has a `CONSTANT` grain along its length. The arrow keys only twist the skis toward a

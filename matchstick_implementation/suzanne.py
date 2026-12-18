@@ -1,7 +1,7 @@
 """Four Suzanne meshes sledging face-down on a 20 deg slope, each with a different grain.
 
-    ./run.sh my_research/suzanne.py              print the results
-    ./run.sh my_research/suzanne.py --viewer     watch in the browser (red strokes show each mesh's grain)
+    ./run.sh matchstick_implementation/suzanne.py              print the results
+    ./run.sh matchstick_implementation/suzanne.py --viewer     watch in the browser (red strokes show each mesh's grain)
 
 The slope's grain runs straight downhill and blends with each mesh's grain at contact
 (paper Eqs. 5-11; mu = 0.3, mu_t = 0.1, mu_b = 1.0):

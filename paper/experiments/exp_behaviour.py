@@ -37,7 +37,8 @@ def field_scene(name, module):
 
     start, end = uv[0], uv[-1]
     metrics = {"width_start": float(np.ptp(start[:, 0])), "width_end": float(np.ptp(end[:, 0])),
-               "travel": float(np.mean(end[:, 1] - start[:, 1])), "wall_s": wall, "steps": int(round(su.SECONDS / c.DT))}
+               "travel": float(np.mean(end[:, 1] - start[:, 1])), "wall_s": wall,
+               "steps": int(round(su.SECONDS / c.DT))}
     if name == "slalom":
         path = slalom.A * np.sin(2 * math.pi * (uv[..., 1] - slalom.V0) / slalom.L)
         metrics["max_off_path"] = float(np.max(np.abs(uv[..., 0] - path)))

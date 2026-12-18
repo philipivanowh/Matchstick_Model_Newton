@@ -1,7 +1,7 @@
 """Three boxes with grain at 0, 45 and 90 deg to the slope's grain.
 
-    ./run.sh my_research/box_grain.py
-    ./run.sh my_research/box_grain.py --viewer
+    ./run.sh matchstick_implementation/box_grain.py
+    ./run.sh matchstick_implementation/box_grain.py --viewer
 
 Blended values (paper Eqs. 5, 7, 10, 11; mu = 0.3, mu_t = 0.1, mu_b = 1.0):
 

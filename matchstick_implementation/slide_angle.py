@@ -1,7 +1,7 @@
 """Five boxes, each on a slope tilted to exactly its critical angle.
 
-    ./play.sh live slide_angle             watch in Polyscope and tune each slope's friction
-    ./run.sh my_research/slide_angle.py    print how far each box moves in 2 s
+    ./play.sh live slide_angle                           watch in Polyscope and tune each slope's friction
+    ./run.sh matchstick_implementation/slide_angle.py    print how far each box moves in 2 s
 
 Each slope's grain makes a different angle phi with the fall line (GRAIN_ANGLES), and the
 slope is tilted to alpha_c = atan(1 / hypot(cos(phi) / mu_t, sin(phi) / mu_b)); see

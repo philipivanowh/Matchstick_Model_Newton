@@ -1,4 +1,4 @@
-# Usage: ./run.sh my_research/scene.py
+# Usage: ./run.sh matchstick_implementation/scene.py
 
 import argparse
 import math

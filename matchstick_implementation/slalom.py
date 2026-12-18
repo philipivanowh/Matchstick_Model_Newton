@@ -1,7 +1,7 @@
 """Slaloming: weaving slope grain steers a column of cubes along one path (paper Fig. 3).
 
-    ./run.sh my_research/slalom.py
-    ./run.sh my_research/slalom.py --viewer
+    ./run.sh matchstick_implementation/slalom.py
+    ./run.sh matchstick_implementation/slalom.py --viewer
 """
 
 import math

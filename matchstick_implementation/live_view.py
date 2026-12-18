@@ -1,6 +1,6 @@
 """Polyscope viewer for the stream from live_scene.py. Runs on the host:
 
-    python my_research/live_view.py        (or ./play.sh live <scene>)
+    python matchstick_implementation/live_view.py        (or ./play.sh live <scene>)
 
 Needs only numpy and polyscope. For slide_angle.py it adds per-slope friction sliders
 and shows the resulting critical angle. For ski.py it forwards the arrow keys, shows the

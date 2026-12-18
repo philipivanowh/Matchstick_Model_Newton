@@ -1,8 +1,8 @@
 """Stream a scene from Docker to live_view.py (Polyscope) on the host.
 
-    ./run.sh my_research/live_scene.py suzanne --viewer     (or ./play.sh live suzanne)
+    ./run.sh matchstick_implementation/live_scene.py suzanne --viewer     (or ./play.sh live suzanne)
 
-The scene is any module in my_research/ with a build() function. Geometry is sent once,
+The scene is any module in matchstick_implementation/ with a build() function. Geometry is sent once,
 then body poses and contacts every frame. The viewer can send back friction changes,
 held arrow keys and reset requests. Playback is capped at real time.
 
@@ -180,7 +180,7 @@ def read_viewer(sock, ms, keys):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("scene", help="scene file in my_research/ without .py, e.g. suzanne")
+    ap.add_argument("scene", help="scene file in matchstick_implementation/ without .py, e.g. suzanne")
     ap.add_argument("--seconds", type=float, default=600.0, help="simulated time to run")
     ap.add_argument("--fps", type=int, default=60, help="frames sent per simulated second")
     ap.add_argument("--port", type=int, default=polylink.PORT)

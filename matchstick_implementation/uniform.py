@@ -1,7 +1,7 @@
 """Uniform grain: the slope's grain runs straight downhill (paper Fig. 3).
 
-    ./run.sh my_research/uniform.py
-    ./run.sh my_research/uniform.py --viewer
+    ./run.sh matchstick_implementation/uniform.py
+    ./run.sh matchstick_implementation/uniform.py --viewer
 """
 
 from newton.solvers import matchstick as msk

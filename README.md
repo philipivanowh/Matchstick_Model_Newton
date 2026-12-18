@@ -12,10 +12,10 @@ You need Docker running. If it is not, see the bottom of this page.
 ./run.sh
 ```
 
-That runs `my_research/scene.py`. To run a different file:
+That runs `matchstick_implementation/scene.py`. To run a different file:
 
 ```bash
-./run.sh my_research/my_experiment.py
+./run.sh matchstick_implementation/my_experiment.py
 ```
 
 To make the scene shorter or longer:
@@ -33,13 +33,13 @@ Each surface can have a "grain" direction, and things slide easily along the gra
 resist sliding across it.
 
 ```bash
-./run.sh my_research/channel.py   # Fig. 3: cubes channelled (also spread.py, slalom.py, uniform.py)
+./run.sh matchstick_implementation/channel.py   # Fig. 3: cubes channelled (also spread.py, slalom.py, uniform.py)
 ```
 
 To watch one in the browser, add `--viewer`:
 
 ```bash
-./run.sh my_research/spread.py --viewer
+./run.sh matchstick_implementation/spread.py --viewer
 ```
 
 Usage:
@@ -73,12 +73,12 @@ Two things are our own choices, not the paper's:
 
 ## Your own models with their own grain
 
-`my_research/mesh_grain.py` loads any OBJ/STL/PLY as a sliding body and
+`matchstick_implementation/mesh_grain.py` loads any OBJ/STL/PLY as a sliding body and
 lets you paint a grain on it, one direction per vertex. `suzanne.py` shows
 four Blender monkeys with different grains:
 
 ```bash
-./run.sh my_research/suzanne.py --viewer
+./run.sh matchstick_implementation/suzanne.py --viewer
 ```
 
 The red strokes on each monkey are her grain.
@@ -86,7 +86,7 @@ The red strokes on each monkey are her grain.
 ```python
 import mesh_grain as mg
 
-mesh = mg.load_mesh("my_research/assets/suzanne.obj", scale=0.25)  # Y-up file -> Z-up
+mesh = mg.load_mesh("matchstick_implementation/assets/suzanne.obj", scale=0.25)  # Y-up file -> Z-up
 body, shape = su.add_mesh(builder, ramp, mesh, u=0.0, v=-4.0)
 ...
 ms.set_mesh_grain(shape, mg.grain_rings(mesh, axis=(0, 0, 1)))
@@ -109,7 +109,7 @@ finite plane.
 A slalom down a slope whose grain comes from a procedural texture: a groomed piste
 with grain along it, powder beside it and ice patches. The left/right arrows turn the
 skis; the skis' own grain (they glide along, grip across) is what steers the skier.
-`./run.sh my_research/ski.py` lets an autopilot ski it twice: with matchstick friction it
+`./run.sh matchstick_implementation/ski.py` lets an autopilot ski it twice: with matchstick friction it
 passes all 10 gates, with ordinary round friction none.
 
 The model's tests:
@@ -129,7 +129,7 @@ Then open <http://localhost:8080> in your browser. Press Ctrl+C in the
 terminal to stop it.
 
 To watch a scene live in Polyscope on your Mac instead (the simulation runs in
-Docker and streams to `my_research/live_view.py`):
+Docker and streams to `matchstick_implementation/live_view.py`):
 
 ```bash
 ./play.sh live slide_angle

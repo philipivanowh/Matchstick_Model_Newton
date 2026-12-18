@@ -1,7 +1,7 @@
 """Spreading: diverging slope grain pushes a row of cubes apart (paper Fig. 3).
 
-    ./run.sh my_research/spread.py
-    ./run.sh my_research/spread.py --viewer
+    ./run.sh matchstick_implementation/spread.py
+    ./run.sh matchstick_implementation/spread.py --viewer
 """
 
 from newton.solvers import matchstick as msk

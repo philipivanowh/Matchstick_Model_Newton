@@ -10,7 +10,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(ROOT, "paper", "data")
-sys.path.insert(0, os.path.join(ROOT, "my_research"))
+sys.path.insert(0, os.path.join(ROOT, "matchstick_implementation"))
 os.makedirs(DATA, exist_ok=True)
 
 G = 9.81
@@ -51,7 +51,8 @@ def steady_slide(alpha_deg, phi_deg, mu_t, mu_b):
         return math.sqrt((mu_t * math.cos(psi)) ** 2 + (mu_b * math.sin(psi)) ** 2)
 
     def f(psi):  # zero where the net force is parallel to the velocity
-        return math.sin(a) * math.sin(p - psi) - math.cos(a) * (mu_b**2 - mu_t**2) * math.sin(psi) * math.cos(psi) / m(psi)
+        cross = (mu_b**2 - mu_t**2) * math.sin(psi) * math.cos(psi) / m(psi)
+        return math.sin(a) * math.sin(p - psi) - math.cos(a) * cross
 
     if p < 1e-9 or abs(p - math.pi / 2) < 1e-9 or abs(mu_b - mu_t) < 1e-12:
         psi = p

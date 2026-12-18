@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Run a Python script in the Newton container.
 #
-#   ./run.sh                         run my_research/scene.py
-#   ./run.sh my_research/other.py    run another script
-#   ./run.sh [script] --viewer       also publish port 8080 for a viewer
+#   ./run.sh                                       run matchstick_implementation/scene.py
+#   ./run.sh matchstick_implementation/other.py    run another script
+#   ./run.sh [script] --viewer                     also publish port 8080 for a viewer
 #
 # Arguments after the script name are passed to the script.
 set -uo pipefail
@@ -26,7 +26,7 @@ fi
 # Host-side Polyscope environment
 source ~/.venvs/polyscope/bin/activate
 
-SCRIPT="my_research/scene.py"
+SCRIPT="matchstick_implementation/scene.py"
 if [ $# -gt 0 ] && [[ "$1" != -* ]]; then
     SCRIPT="$1"
     shift

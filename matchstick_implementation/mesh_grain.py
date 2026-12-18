@@ -1,6 +1,6 @@
 """Arbitrary meshes (OBJ, STL, PLY, ...) as matchstick bodies with per-vertex grain.
 
-    mesh = mg.load_mesh("my_research/assets/suzanne.obj", scale=0.25)
+    mesh = mg.load_mesh("matchstick_implementation/assets/suzanne.obj", scale=0.25)
     body, shape = mg.add_mesh_body(builder, mesh, xform)
     ms.set_mesh_grain(shape, mg.grain_rings(mesh, axis=(0, 0, 1)))
 
