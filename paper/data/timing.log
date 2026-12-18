@@ -1,0 +1,32 @@
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "CPU"
+   Kernel cache:
+     /warp-cache/1.17.0
+   boxes-1  pyramidal:    10.19 ms/step (median 10.01)  iters 1.9  contacts 2  [collide 1.18  convert 0.44  solve 7.75]
+   boxes-1   elliptic:    12.27 ms/step (median 10.85)  iters 1.2  contacts 2  [collide 1.30  convert 0.49  kernel 0.00  solve 9.31]
+   boxes-1   no grain:    10.91 ms/step (median 10.31)  iters 1.2  contacts 2  [collide 1.20  convert 0.52  kernel 0.13  solve 8.14]
+   boxes-1 matchstick:    14.89 ms/step (median 13.67)  iters 3.2  contacts 2  [collide 1.16  convert 0.50  kernel 0.11  solve 12.24]
+  boxes-16  pyramidal:    11.04 ms/step (median 10.36)  iters 1.9  contacts 27  [collide 1.15  convert 0.49  solve 8.52]
+  boxes-16   elliptic:    11.38 ms/step (median 11.17)  iters 1.2  contacts 27  [collide 1.17  convert 0.47  kernel 0.00  solve 8.89]
+  boxes-16   no grain:    12.16 ms/step (median 11.40)  iters 1.2  contacts 27  [collide 1.21  convert 0.51  kernel 0.17  solve 9.36]
+  boxes-16 matchstick:    16.09 ms/step (median 15.57)  iters 3.2  contacts 24  [collide 1.21  convert 0.48  kernel 0.13  solve 13.42]
+  boxes-64  pyramidal:    13.94 ms/step (median 13.64)  iters 1.9  contacts 109  [collide 1.28  convert 0.63  solve 11.03]
+  boxes-64   elliptic:    15.52 ms/step (median 15.70)  iters 1.2  contacts 109  [collide 1.28  convert 0.60  kernel 0.00  solve 12.65]
+  boxes-64   no grain:    15.44 ms/step (median 15.62)  iters 1.2  contacts 109  [collide 1.23  convert 0.63  kernel 0.19  solve 12.49]
+  boxes-64 matchstick:    23.42 ms/step (median 23.29)  iters 3.2  contacts 96  [collide 1.25  convert 0.58  kernel 0.19  solve 20.47]
+ boxes-256  pyramidal:    25.14 ms/step (median 21.55)  iters 1.7  contacts 410  [collide 1.61  convert 1.07  solve 20.01]
+ boxes-256   elliptic:    31.36 ms/step (median 32.68)  iters 1.5  contacts 538  [collide 1.49  convert 0.98  kernel 0.00  solve 27.85]
+ boxes-256   no grain:    33.44 ms/step (median 34.29)  iters 1.5  contacts 538  [collide 1.50  convert 0.95  kernel 0.48  solve 29.40]
+ boxes-256 matchstick:    57.46 ms/step (median 55.86)  iters 4.8  contacts 538  [collide 1.54  convert 0.99  kernel 0.48  solve 53.26]
+   channel  pyramidal:    13.72 ms/step (median 12.51)  iters 1.6  contacts 9  [collide 1.61  convert 1.07  solve 10.16]
+   channel   elliptic:    14.25 ms/step (median 12.87)  iters 2.0  contacts 16  [collide 1.79  convert 0.63  kernel 0.00  solve 10.88]
+   channel   no grain:    13.01 ms/step (median 12.62)  iters 2.0  contacts 16  [collide 1.57  convert 0.49  kernel 0.13  solve 9.92]
+   channel matchstick:    19.01 ms/step (median 18.33)  iters 5.7  contacts 13  [collide 1.58  convert 0.46  kernel 0.13  solve 15.97]
+   suzanne  pyramidal:    14.85 ms/step (median 13.88)  iters 1.5  contacts 4  [collide 4.61  convert 0.52  solve 8.84]
+   suzanne   elliptic:    18.26 ms/step (median 17.50)  iters 2.1  contacts 11  [collide 4.63  convert 0.46  kernel 0.00  solve 12.28]
+   suzanne   no grain:    18.86 ms/step (median 18.11)  iters 2.1  contacts 11  [collide 4.76  convert 0.53  kernel 0.14  solve 12.50]
+   suzanne matchstick:    22.54 ms/step (median 21.91)  iters 3.8  contacts 9  [collide 4.71  convert 0.46  kernel 0.14  solve 16.35]
+wrote /workspace/paper/data/timing.json
+./run.sh paper/experiments/exp_timing.py  0.95s user 2.47s system 2% cpu 2:06.88 total

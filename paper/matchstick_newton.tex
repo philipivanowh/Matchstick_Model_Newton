@@ -1,0 +1,431 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[square,authoryear]{natbib}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage[small,compact]{titlesec}
+\usepackage{microtype}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\bibsep}{0pt}
+
+% Notation follows Andrews et al. (2022)
+\newcommand{\nh}{\hat{n}}
+\newcommand{\thh}{\hat{t}}
+\newcommand{\bh}{\hat{b}}
+\newcommand{\sv}{\mathbf{s}}
+\newcommand{\lamt}{\boldsymbol{\lambda}_{\thh}}
+\newcommand{\lamn}{\lambda_{\nh}}
+\newcommand{\velt}{\mathbf{v}_{\thh}}
+\newcommand{\mut}{\mu_{\thh}}
+\newcommand{\mub}{\mu_{\bh}}
+\newcommand{\muAt}{\mu^{A}_{\thh}}
+\newcommand{\muAb}{\mu^{A}_{\bh}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\Large\bfseries Matchstick Friction as a Contact Pre-Pass:\\Anisotropic Cones in Newton's MuJoCo Solver}
+\author{Hoanglan Ha\\{\small McGill University}\\[2pt]{\small Supervisor: Paul G. Kry}}
+\date{}
+
+\begin{document}
+
+\twocolumn[{
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-2.2em}
+\begin{abstract}
+\noindent
+We add the matchstick model of anisotropic friction to the Newton physics engine without changing its solver.
+Friction is anisotropic when a surface resists sliding more in one direction than another, as a ski does: it glides
+forward but grips sideways, which is what lets a skier turn. The matchstick model gives each surface a grain, like the
+grain of wood, and at every point where two surfaces touch it sets how much friction each sliding direction meets; in
+mathematical terms, an elliptic friction cone. MuJoCo, the solver inside Newton, already supports elliptic cones but
+has no way to orient them, so one small GPU kernel, run after contacts are found and before they are solved, turns
+each contact toward the blended grain and sets its two friction coefficients. Grain can come from formulas, per-vertex
+mesh data or textures. On a tilted slope, the angle at which a box starts to slide matches the exact formula to within
+$0.17^\circ$ for every grain direction, and sliding accelerations agree to within 4\%. The kernel costs under 1\% of a
+step on a CPU; the solver, however, needs 1.8 to 3.2 times as many iterations on the narrow cone, so a step takes 1.25
+to 1.7 times as long as with MuJoCo's ordinary elliptic cone.
+\end{abstract}
+\vspace{0.6em}
+\centering
+\includegraphics[width=0.329\textwidth]{figures/render_channel.png}\hfill
+\includegraphics[width=0.329\textwidth]{figures/render_suzanne.png}\hfill
+\includegraphics[width=0.329\textwidth]{figures/render_ski.png}\\[1pt]
+\makebox[0.329\textwidth]{\small (a) channel field}\hfill
+\makebox[0.329\textwidth]{\small (b) mesh grain}\hfill
+\makebox[0.329\textwidth]{\small (c) whole ski slope}
+\captionof{figure}{Matchstick friction in Newton, rendered with Polyscope~\citep{polyscope}. (a) A channel grain field (orange strokes)
+draws a row of seven cubes onto one line; translucent cubes show the row at 0, 1 and 2\,s, solid cubes at 3.5\,s.
+(b) Four Suzanne meshes 2\,s after release (start translucent) on a slope with downhill grain; left to right, their
+grain (red strokes) runs at $45^\circ$ to the slope's, around the head, crown to chin, and is absent. (c) The whole ski slope in an isometric view from the downhill end, facing the skier: grain follows the groomed
+piste (orange lines), the powder around it has none, and ice patches (grey) are slippery. Blue: the skier's path,
+with dark dots every 4\,s; violet: the same autopilot with round friction. Red and blue dots mark the gate poles.}
+\label{fig:teaser}
+\vspace{1.2em}
+\end{@twocolumnfalse}
+}]
+
+\section{Introduction}
+
+Anisotropic friction does not need an anisotropic solver. Friction is the force that resists one surface sliding over
+another, and in most simulations it is the same in every direction: a box on a table is as hard to push forwards as
+sideways. Many real surfaces behave differently. A ski glides easily along its length but grips the snow sideways,
+which is what lets a skier carve a turn; wood slides more easily along its grain than across it, and a tyre grips
+harder sideways than it rolls. Friction that depends on the direction of sliding is called anisotropic. It shapes how
+skis, sledges, tyres and robot grippers move, and it lets a surface steer what slides on it: a slope with a pattern of
+grain can gather, spread or weave sliding objects (Figure~\ref{fig:teaser}).
+
+A physics engine advances a scene in small time steps. At each step it finds where objects touch and computes the
+contact forces, including how much friction each contact can supply. The friction forces a contact may produce form
+its friction cone. With ordinary, isotropic friction this limit is round, the same in every direction, and friction
+simply opposes the sliding. With anisotropic friction the limit is stretched into an ellipse, low along the easy
+direction and high across it. Friction then no longer points straight against the motion, and a sliding body drifts
+toward the easy direction.
+
+The matchstick model of \citet{erleben2020matchstick} takes its name from two matchsticks rubbed together: laid
+parallel, they slide easily along their length but resist sideways; crossed, they resist equally in every direction.
+The model gives each surface one grain direction and builds the ellipse at every contact from how the two grains
+meet. Engines that support anisotropic friction usually tie the ellipse to one body's frame or to the sliding
+direction instead \citep[\S6.4]{andrews2022contact}.
+
+This paper adds the matchstick model to Newton~\citep{newton2025}, an open-source GPU physics engine, on top of its
+MuJoCo Warp solver~\citep{mjwarp2025}. If a solver already confines friction to an ellipse whose axes follow a
+per-contact tangent frame, then choosing that frame and the two axis lengths is all the matchstick model asks of it.
+MuJoCo~\citep{todorov2012mujoco} has such an ellipse, but accepts a different coefficient per tangent axis only for
+explicitly listed contact pairs, because the orientation of the tangent plane is not known in advance~\citep{mujocodoc}.
+The matchstick model supplies exactly that orientation, so the solver stays untouched: a short
+Warp~\citep{macklin2022warp} kernel rewrites each contact after collision detection and before MuJoCo builds its
+constraint rows. We contribute a mapping of the matchstick cone onto MuJoCo's elliptic cone,
+including two properties of MuJoCo's regularisation that decide whether it works; per-contact grain lookups for
+analytic fields, meshes and textures; and a quantitative check against closed-form incline solutions, with timings.
+\citeauthor{erleben2020matchstick} demonstrate the model qualitatively in three solvers; measured slide angles,
+accelerations and costs are, to our knowledge, new.
+
+\section{Background}
+
+\paragraph{Friction cones.}
+At a contact with normal $\nh$ and tangents $\thh,\bh$, let $\lamn\ge0$ be the normal impulse, $\lamt\in\mathbb{R}^2$
+the friction impulse and $\velt$ the sliding velocity, all in the contact frame $[\nh\ \thh\ \bh]$. Following
+\citet{andrews2022contact}, friction is the most dissipative impulse in a feasible set $\mathcal{F}$,
+\begin{equation}
+  \lamt = \arg\min_{\gamma\in\mathcal{F}}\ \velt\cdot\gamma .
+  \label{eq:mdp}
+\end{equation}
+For isotropic Coulomb friction $\mathcal{F}=\{\gamma : \|\gamma\|\le\mu\lamn\}$, and \eqref{eq:mdp} gives
+$\lamt=-\mu\lamn\velt/\|\velt\|$. An elliptic cone with coefficients $\mut\le\mub$ along $\thh$ and $\bh$,
+\begin{equation}
+  \mathcal{F}_M=\Big\{\gamma : \frac{\gamma_{\thh}^2}{\mut^2}+\frac{\gamma_{\bh}^2}{\mub^2}\le\lamn^2\Big\},
+  \label{eq:cone}
+\end{equation}
+gives instead
+\begin{equation}
+  \lamt = -\lamn\,\frac{M^2\velt}{\|M\velt\|},\qquad M=\mathrm{diag}(\mut,\mub).
+  \label{eq:force}
+\end{equation}
+Unless the slip lies on an axis, $\lamt$ does not oppose $\velt$: per unit slip, the cross-grain component meets a
+force $\mub^2/\mut^2$ times larger than the along-grain one.
+
+\paragraph{The matchstick model.}
+Each surface carries a grain $\sv$: a unit tangent direction of least resistance whose sign carries no meaning. At a
+contact, the grains of surfaces $A$ and $B$ are projected into the contact plane and normalised, and $\sv_B$ is
+flipped if $\sv_A\cdot\sv_B<0$. \citet{erleben2020matchstick} then blend between an isotropic and a fully anisotropic
+cone by the angle between the grains:
+\begin{gather}
+  d = 1-\tfrac{2}{\pi}\cos^{-1}(\sv_A\cdot\sv_B), \label{eq:d}\\
+  \thh=\frac{\sv_A+\sv_B}{\|\sv_A+\sv_B\|},\qquad \bh=\nh\times\thh, \label{eq:frame}\\
+  \mut=d\,\muAt+(1-d)\mu,\qquad \mub=d\,\muAb+(1-d)\mu. \label{eq:mu}
+\end{gather}
+Parallel grains ($d=1$) give the full anisotropic pair $\muAt\le\muAb$; perpendicular grains ($d=0$) give the
+isotropic coefficient $\mu$. Three numbers describe a material. \citet[\S6.1.6]{andrews2022contact} note that this
+generator returns a frame as well as a cone, that the contact Jacobian is assembled from the frame, and that when
+positions do not change inside the solver both can be computed before it runs. Our implementation is that remark
+made concrete.
+
+The text of \citet{erleben2020matchstick} says that when one surface has no grain the other decides the anisotropy,
+but \eqref{eq:d} is undefined for a zero vector. We take $\thh=\sv_A$ and $d=1$ when only $\sv_A$ exists. With no grain
+on either side we keep the solver's own tangent and $\mu$.
+
+\paragraph{Friction in MuJoCo.}
+MuJoCo solves a convex problem with soft, regularised constraints~\citep{todorov2014convex}. Each contact stores its
+frame as three rows, normal first, and a vector of five friction coefficients (two tangential, one torsional, two
+rolling). With an elliptic cone and three contact dimensions its friction cone is exactly \eqref{eq:cone}, with
+$\mut,\mub$ the first two coefficients and $\thh,\bh$ the second and third frame rows~\citep{mujocodoc}.
+Newton's \code{SolverMuJoCo} runs MuJoCo Warp on a Newton model and can take its contacts from Newton's collision
+pipeline.
+
+\section{Implementation}
+
+\paragraph{Where the model goes.}
+A step of \code{SolverMuJoCo} has three stages: Newton's collision detection, conversion of Newton contacts into
+MuJoCo Warp's contact arrays, and MuJoCo Warp's step, which assembles constraint rows from those arrays and solves.
+Our \code{SolverMuJoCoMatchstick} subclasses the solver, fixes the elliptic cone and Newton's contacts, and extends
+the conversion: once the parent has filled the contact arrays, it launches Algorithm~\ref{alg:kernel} with one thread
+per contact slot. The kernel keeps the normal MuJoCo already has, looks up each shape's grain at the contact point,
+applies \eqref{eq:d}--\eqref{eq:mu}, and writes the frame and two coefficients back. MuJoCo then assembles its
+Jacobian from the new frame. Neither MuJoCo Warp nor the parent solver changes.
+
+\begin{algorithm}[t]
+\caption{Matchstick pre-pass for contact $i$ (one thread each).}
+\label{alg:kernel}
+\small
+\begin{algorithmic}[1]
+\Require point $\mathbf{p}$, MuJoCo frame rows $(\nh,\thh_0,\bh_0)$, shapes $A,B$
+\For{$X\in\{A,B\}$}
+  \State $\sv_X\gets R_X\,\mathbf{g}_X(T_X^{-1}\mathbf{p})$ \Comment{grain lookup in shape frame}
+  \State $\sv_X\gets\sv_X-\nh(\nh\cdot\sv_X)$; normalise, or $\mathbf{0}$ if $\|\sv_X\|<10^{-6}$
+  \State $(\mu,\muAt,\muAb)_X\gets$ values of $X$ or its material, if set
+\EndFor
+\State $(\mu,\muAt,\muAb)\gets$ mean of the sides that set values, else defaults
+\State $(\thh,\mut,\mub)\gets$ Eqs.~\eqref{eq:d}--\eqref{eq:mu}; $\thh\gets\thh_0$ if no side has grain
+\State frame$_i\gets(\nh,\ \thh,\ \nh\times\thh)$
+\State friction$_i[0],\,$friction$_i[1]\gets\mut,\ \mub$ \Comment{low axis first}
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Grain sources.}\label{sec:grain}
+A shape's grain $\mathbf{g}(\mathbf{p})$ is evaluated in its local frame, so it moves with the body. Besides a
+constant direction, three closed-form fields reproduce the behaviours of \citet[Fig.~3]{erleben2020matchstick}, who
+show them without giving the fields: a channel $(-k(x-x_0),1,0)$, whose streamlines $x-x_0=Ce^{-ky}$ converge; a
+spread $(k(x-x_0),1,0)$; and a slalom $(A\omega\cos\omega(y-y_0),1,0)$ with $\omega=2\pi/L$, whose streamlines are the
+curves $x=A\sin\omega(y-y_0)+C$.
+
+A mesh stores one grain per vertex. At a contact, Warp's BVH closest-point query returns the nearest triangle and its
+barycentric coordinates, and the three vertex grains are sign-aligned and blended. A first version stored one grain
+per triangle. Contacts against a plane land on vertices, where the query may return any incident triangle; on the
+Suzanne mesh this put the grain 12--35$^\circ$ off and slowed a mesh that should accelerate at 2.43\,m/s$^2$ to
+0.65\,m/s$^2$. Blending vertex grains brings the error under $2^\circ$.
+
+A grain texture stores a texture-space direction and a material id per texel, close to the friction textures that
+\citeauthor{erleben2020matchstick} suggest and to the appearance-driven friction of \citet{andrews2021coupling}. Our
+texture support builds on source code by Lo\"{\i}c Nassif. On a
+flat shape the texture is laid over the local $xy$ plane and a contact reads the nearest texel, whose material id
+selects $(\mu,\muAt,\muAb)$; one surface can thus carry several materials. On a UV-mapped mesh the texture is
+converted once to vertex grain: each triangle maps its corner texels through its own axes
+$(\partial\mathbf{P}/\partial u,\partial\mathbf{P}/\partial v)$, and each vertex takes the area-weighted average.
+
+Coefficients default to one global triple, which any shape or texture material may override; when both sides of a
+contact override, we average them. This is a choice, and Newton's own solvers disagree on it for isotropic friction:
+MuJoCo takes the maximum, XPBD the arithmetic mean and VBD the geometric mean.
+
+\paragraph{Coefficient order.}
+The ellipse \eqref{eq:cone} is the same whichever axis is listed first, but MuJoCo Warp's regularisation is not: it
+scales the regulariser of each later friction row by $\mu_0^2/\mu_i^2$, relative to the first coefficient $\mu_0$.
+With $\mub$ listed first (and the frame rows swapped to match), the along-grain row is regularised 100 times more
+strongly, and a box that theory says must stick on a $25^\circ$ slope with grain $85^\circ$ off the fall line crept
+25\,mm in 3\,s. With $\mut$ first it moved 0.36\,mm. Sliding boxes changed by less than 0.1\%.
+Algorithm~\ref{alg:kernel} therefore lists the low-friction axis first.
+
+\paragraph{Contact budget.}
+MuJoCo Warp launches its kernels over every contact slot and constraint row it was sized for, used or not. With
+Newton's default of 1000 contact slots, most of a CPU step went to empty slots. We size buffers at 16 contacts per
+body, at least 64, which cut the four-mesh Suzanne scene from 73 to 23\,ms per step with identical trajectories. The
+narrow cone makes this matter more, since each extra solver iteration (Section~\ref{sec:cost}) sweeps every slot.
+
+\section{Evaluation}
+
+All runs use an Intel Core i7-9750H laptop CPU (6 cores, 2.6\,GHz) through a Linux container with 10 virtual CPUs.
+There is no GPU, so Warp runs on its CPU device. Software versions are Newton 1.7.0.dev0 (commit \code{49634863}),
+Warp 1.17.0 and MuJoCo Warp 3.12.0. Unless stated otherwise, $\Delta t=1/240$\,s with 100 solver and 50 line-search
+iterations, $\mu=0.3$, $\muAt=0.1$, $\muAb=1.0$, and boxes measure $0.3\times0.3\times0.1$\,m on infinite planes.
+Independent cases run as separate worlds of one batched model. Fifteen unit tests cover the blend, the grain lookups
+and three physics checks; the physics checks fail with the kernel disabled.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/accuracy.pdf}
+\caption{Incline tests. (a) Critical slope angle against the slope's grain direction: Eq.~\eqref{eq:crit} and the
+onset fitted from simulation. (b, c) A box without grain sliding on a $25^\circ$ slope: acceleration and direction
+off the grain, Eqs.~\eqref{eq:psi}--\eqref{eq:acc} against simulation. Past $\varphi=79^\circ$ the box sticks (shaded).}
+\label{fig:accuracy}
+\end{figure*}
+
+\paragraph{Onset of sliding.}
+Consider a box without grain on a slope of angle $\alpha$ whose grain makes angle $\varphi$ with the fall line, so the
+slope alone sets the cone ($d=1$). At rest, friction must cancel the tangential part of gravity, $g\sin\alpha\,(\cos
+\varphi,\sin\varphi)$ in the grain frame, against a normal force $g\cos\alpha$ per unit mass. By \eqref{eq:cone} this
+is possible while
+\begin{equation}
+  \tan\alpha\le\tan\alpha_c=\Big[\Big(\frac{\cos\varphi}{\muAt}\Big)^2+\Big(\frac{\sin\varphi}{\muAb}\Big)^2\Big]^{-1/2},
+  \label{eq:crit}
+\end{equation}
+which runs from $\arctan\muAt=5.7^\circ$ along the grain to $\arctan\muAb=45^\circ$ across it, most of the change
+coming in the last $20^\circ$. The course notes~\citep{andrews2022contact} contain no incline test, so this one is our
+own. We tilted 77 slopes to $\alpha_c+\{-1,-0.5,-0.25,0.25,0.5,1,2\}^\circ$ for eleven grain settings (none, and
+$\varphi=0^\circ,10^\circ,\dots,90^\circ$) and simulated 3\,s. Every box $0.25^\circ$ below its critical angle moved
+at most 2.3\,mm, and every box $0.25^\circ$ above moved at least 54\,mm. To estimate $\alpha_c$ we fit a line to the
+accelerations of the four sliding boxes and take its zero. Applied to exact accelerations this estimator recovers
+\eqref{eq:crit} to $0.006^\circ$, so the remaining error belongs to the simulator. Figure~\ref{fig:accuracy}a shows
+the estimates within $0.17^\circ$ of \eqref{eq:crit} for every direction; the largest error is at $\varphi=80^\circ$,
+where $\alpha_c$ changes fastest.
+
+\paragraph{Steady sliding.}
+Above $\alpha_c$ the box slides in a straight line at angle $\psi$ from the grain, where the net force is parallel to
+the velocity. With \eqref{eq:force},
+\begin{gather}
+  \tan\alpha\,\sin(\varphi-\psi)=(\mub^2-\mut^2)\,\frac{\sin\psi\cos\psi}{m(\psi)}, \label{eq:psi}\\
+  a=g\,\big[\sin\alpha\cos(\varphi-\psi)-\cos\alpha\ m(\psi)\big], \label{eq:acc}
+\end{gather}
+with $m(\psi)=(\mut^2\cos^2\psi+\mub^2\sin^2\psi)^{1/2}$. On a $25^\circ$ slope the box stays within $3^\circ$ of the
+grain for every $\varphi$ until it sticks at $\varphi\ge79.0^\circ$. Accelerations agree with \eqref{eq:acc} within
+0.8\% up to $\varphi=60^\circ$, 1.5\% at $70^\circ$ and 3.8\% at $75^\circ$, where the box is slow and close to
+sticking; the three boxes past $79^\circ$ moved less than 1\,mm (Figure~\ref{fig:accuracy}b). The direction carries a
+systematic error: simulated boxes slide $0.15^\circ$ to $1.7^\circ$ further from the grain than \eqref{eq:psi}
+predicts, growing with $\varphi$ (Figure~\ref{fig:accuracy}c). Cutting the step to $1/960$\,s or raising MuJoCo's
+\code{impratio} to 10 moves $\psi$ by at most $0.25^\circ$. We suspect the soft contact model: MuJoCo returns the
+minimiser of a regularised problem rather than the maximally dissipative impulse for the final slip, and the
+regulariser is itself anisotropic. We have not isolated the cause.
+
+\paragraph{Two grains.}
+With grain on both surfaces, \eqref{eq:d}--\eqref{eq:mu} set the cone. We gave a $20^\circ$ slope grain along the fall
+line and each box its own grain at $\theta=0^\circ,15^\circ,\dots,90^\circ$ to it. Each case should then follow
+\eqref{eq:psi}--\eqref{eq:acc} with $\varphi=\theta/2$ and the blended coefficients. Table~\ref{tab:blend} shows the
+direction within about $1^\circ$ and the acceleration within 5\%. Boxes now carry grain, and they turn by up to $3^\circ$
+during the run, which changes $\theta$ as they go.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Box grain at $\theta$ to the slope's grain on a $20^\circ$ slope: blended cone, acceleration and path
+direction from the fall line, simulated against Eqs.~\eqref{eq:psi}--\eqref{eq:acc}.}
+\label{tab:blend}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$\theta$ & $d$ & $\mut$ & $\mub$ & \multicolumn{2}{c}{$a$ [m/s$^2$]} & \multicolumn{2}{c}{direction [$^\circ$]}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & & & & sim & theory & sim & theory\\
+\midrule
+ 0 & 1.00 & 0.100 & 1.000 & 2.43 & 2.43 &  0.0 &  0.0\\
+15 & 0.83 & 0.133 & 0.883 & 2.10 & 2.10 &  7.1 &  7.1\\
+30 & 0.67 & 0.167 & 0.767 & 1.71 & 1.72 & 13.4 & 13.5\\
+45 & 0.50 & 0.200 & 0.650 & 1.26 & 1.30 & 18.8 & 18.9\\
+60 & 0.33 & 0.233 & 0.533 & 0.92 & 0.87 & 21.0 & 21.7\\
+75 & 0.17 & 0.267 & 0.417 & 0.54 & 0.54 & 16.9 & 18.0\\
+90 & 0.00 & 0.300 & 0.300 & 0.59 & 0.59 &  0.0 &  0.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fields.pdf}
+\caption{Grain fields steer cubes sliding on a $20^\circ$ slope (top view, downhill is down the page). Gray: grain
+streamlines. Blue: cube paths over 3.5\,s, from hollow to filled markers. The behaviours are those shown by
+\citet[Fig.~3]{erleben2020matchstick}; the fields are ours (Section~\ref{sec:grain}).}
+\label{fig:fields}
+\end{figure*}
+
+\paragraph{Steering.}
+Figures~\ref{fig:teaser}a and~\ref{fig:fields} reproduce the steering behaviours of
+\citet[Fig.~3]{erleben2020matchstick} on a $20^\circ$ slope. Over 3.5\,s a channel field draws a 4.8\,m row of seven cubes into 0.30\,m, a spread field pushes a 2.4\,m row
+out to 17.4\,m, and a slalom field keeps a column of five cubes within 0.53\,m of its path. Under uniform grain the
+row keeps its width.
+
+\paragraph{Mesh grain.}
+Four copies of Blender's Suzanne mesh (968 triangles, from the test-model collection of \citet{jacobson2020models})
+slide face down on a $20^\circ$ slope whose grain runs along the fall line (Figure~\ref{fig:teaser}b). With no mesh grain, or with grain parallel to the slope's, the cone is fully anisotropic and \eqref{eq:acc}
+predicts 2.43\,m/s$^2$; we measure 2.43 and 2.41. Grain running around the head meets the slope's at right angles,
+which gives the isotropic $\mu$ and 0.59\,m/s$^2$ (measured 0.57). Grain at $45^\circ$ drifts 2.0\,m sideways in
+3.5\,s and tumbles on the way: once the mesh slides partly across its own grain, the high cross-grain friction at
+off-centre contacts trips it.
+
+\paragraph{Ski course.}
+A grain texture on a $15^\circ$ slope, $80\times240$\,m at 4 texels per metre, marks a piste that weaves $\pm6$\,m with
+a 40\,m wavelength. Groomed snow has grain along the piste ($\mu,\muAt,\muAb=0.35,0.04,0.9$), powder has none, so the
+skis' grain sets its cone ($0.5,0.15,1.2$), and ice patches are slippery in every direction ($0.05,0.02,0.12$). Each
+ski has grain along its length. An autopilot only twists the skis toward the piste's heading; grip across the skis
+does the steering. With matchstick friction the skier passes all 10 gates in 41.6\,s of simulated time. With round
+friction equal to each surface's along-grain coefficient, the same autopilot passes none: the skier cannot turn and
+spans 0.6\,m sideways against the piste's 12\,m (Figures~\ref{fig:teaser}c and~\ref{fig:ski}). At $\Delta t=1/60$\,s a
+step takes about 15\,ms, slightly faster than real time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ski.pdf}
+\caption{Ski course, top view, downhill to the right; the two axes have different scales. Gray band: piste; dashed:
+its centre line; ticks: gates. With matchstick friction (blue) the autopilot follows the piste through every gate;
+with round friction (violet) the skier cannot turn.}
+\label{fig:ski}
+\end{figure*}
+
+\paragraph{Cost.}\label{sec:cost}
+Table~\ref{tab:cost} compares a step under MuJoCo's default pyramidal cone, its isotropic elliptic cone and the
+matchstick cone, all fed by the same Newton contacts and buffers. The pre-pass costs 0.11--0.48\,ms, under 1\% of a
+step, BVH queries on Suzanne included; run with no grain anywhere, it cannot be told apart from the plain elliptic
+cone. The price is paid in the solve. On the narrow ellipse ($\mub/\mut=10$) MuJoCo needs 1.8--3.2 times as many
+iterations, and a step takes 1.25--1.7 times as long as with its isotropic elliptic cone, or 1.4--2.6 times as long as
+with the pyramidal default. The iteration cap is not what costs: the solver stops after three to six iterations. On this CPU much of a step is
+fixed overhead, so 64 worlds cost only 1.7 times as much as one.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Median time per step [ms] on the CPU, the matchstick pre-pass alone, and mean solver iterations (elliptic$\to$matchstick). Box
+scenes put one box in each world. All configurations share Newton's contacts and the same buffer sizes.}
+\label{tab:cost}
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{lrrrrrc}
+\toprule
+scene & cont. & pyram. & ellip. & match. & kernel & iterations\\
+\midrule
+1 box             &   2 & 10.0 & 10.9 & 13.7 & 0.11 & 1.2$\to$3.2\\
+16 boxes          &  24 & 10.4 & 11.2 & 15.6 & 0.13 & 1.2$\to$3.2\\
+64 boxes          &  96 & 13.6 & 15.7 & 23.3 & 0.19 & 1.2$\to$3.2\\
+256 boxes         & 538 & 21.6 & 32.7 & 55.9 & 0.48 & 1.5$\to$4.8\\
+channel, 7 cubes  &  13 & 12.5 & 12.9 & 18.3 & 0.13 & 2.0$\to$5.7\\
+4 Suzannes        &   9 & 13.9 & 17.5 & 21.9 & 0.14 & 2.1$\to$3.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and future work}
+
+\paragraph{Soft contact.}
+The slide-direction bias and the millimetre creep of boxes that should stick point to a flaw in MuJoCo rather than in
+the cone: its contacts are soft. MuJoCo returns the minimiser of a regularised convex problem~\citep{todorov2014convex},
+so a contact slips a little under any load, and its regulariser is itself anisotropic (Section~3). A future version
+could try a hard-contact solver such as Newton's Kamino~\citep{tsounis2025kamino}, which may increase the accuracy.
+
+\paragraph{Frame fixed during the solve.}
+The cone is oriented once per step, which suits MuJoCo; a fully implicit Newton-type solver would have to call the
+generator inside its iterations~\citep[\S6.1.6]{andrews2022contact}.
+
+\paragraph{Model coverage.}
+\citeauthor{erleben2020matchstick} optionally blend a drilling coefficient $\mu_\tau$ the same way. MuJoCo would take
+it as the third coefficient with four contact dimensions; we use three and have not tested it. Woven materials with
+two grain directions and asymmetric friction~\citep{pabst2009anisotropic} are outside the model. Texture sampling is nearest-texel, and textured meshes use
+plain area-weighted vertex averages, which put Suzanne's contact-vertex grain about $15^\circ$ off.
+
+\paragraph{Engineering.}
+The extension overrides a private conversion method of Newton's MuJoCo solver and reads its private geom-to-shape map.
+A public contact-modification callback in Newton would make it safe against upstream changes, and would serve other
+per-contact material models too. We also found that Newton's finite planes produce spurious contacts against open
+meshes, so the mesh scenes use infinite planes. GPU timings remain to be measured.
+
+\section{Conclusion}
+
+The matchstick model fits into an elliptic-cone solver as a pre-pass that changes one frame and two coefficients per
+contact. In Newton this took one kernel plus care with two details of MuJoCo's regularisation, and it reproduces the
+onset of sliding on an incline to within a fifth of a degree.
+
+{\raggedright\paragraph{Code.}
+The solver is in \code{newton/\_src/solvers/matchstick}; the scripts behind Section~4 are in \code{paper/experiments}.\par}
+
+\paragraph{Acknowledgements.}
+We thank Lo\"{\i}c Nassif for the grain-texture code, and Paul G. Kry for supervising this work.
+
+\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

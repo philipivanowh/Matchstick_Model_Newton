@@ -1,0 +1,42 @@
+== critical angles
+Warp 1.17.0 initialized:
+   CUDA Toolkit 12.9, CUDA driver not available (NVRTC compilation available)
+   Devices:
+     "cpu"      : "CPU"
+   Kernel cache:
+     /warp-cache/1.17.0
+phi  None: theory  16.70  fit  16.70  (fit of exact accel  16.70)  moved 0.002 0.002 0.002 0.202 0.403 0.805 1.611
+phi     0: theory   5.71  fit   5.71  (fit of exact accel   5.71)  moved 0.001 0.001 0.001 0.194 0.388 0.775 1.550
+phi    10: theory   5.80  fit   5.81  (fit of exact accel   5.80)  moved 0.001 0.001 0.001 0.192 0.383 0.765 1.533
+phi    20: theory   6.07  fit   6.03  (fit of exact accel   6.07)  moved 0.001 0.001 0.001 0.202 0.369 0.771 1.475
+phi    30: theory   6.58  fit   6.54  (fit of exact accel   6.58)  moved 0.001 0.001 0.001 0.182 0.345 0.686 1.362
+phi    40: theory   7.41  fit   7.36  (fit of exact accel   7.41)  moved 0.001 0.001 0.001 0.166 0.323 0.617 1.220
+phi    50: theory   8.78  fit   8.73  (fit of exact accel   8.78)  moved 0.001 0.001 0.001 0.139 0.272 0.533 1.046
+phi    60: theory  11.15  fit  11.07  (fit of exact accel  11.15)  moved 0.001 0.001 0.001 0.111 0.223 0.435 0.846
+phi    70: theory  15.74  fit  15.61  (fit of exact accel  15.75)  moved 0.001 0.001 0.001 0.083 0.168 0.328 0.618
+phi    80: theory  26.61  fit  26.44  (fit of exact accel  26.61)  moved 0.001 0.001 0.001 0.054 0.121 0.238 0.457
+phi    90: theory  45.00  fit  45.00  (fit of exact accel  45.00)  moved 0.000 0.000 0.000 0.273 0.545 1.090 2.180
+== oblique sliding
+phi  None: accel  1.480 (theory 1.4786213304274012)  psi None (theory 0.0)  travel 6.661  yaw 0.00
+phi     0: accel  3.257 (theory 3.256797208593308)  psi 1.3640946214769374e-06 (theory 0.0)  travel 14.676  yaw 0.00
+phi    10: accel  3.204 (theory 3.1966296424350857)  psi 0.6035509141993316 (theory 0.449159609501367)  travel 14.430  yaw -2.93
+phi    20: accel  3.025 (theory 3.0177695999202414)  psi 1.2299621699138363 (theory 0.8940658311860897)  travel 13.628  yaw -1.66
+phi    30: accel  2.734 (theory 2.725099353792352)  psi 1.7373368068432846 (theory 1.329306496195497)  travel 12.314  yaw 2.80
+phi    40: accel  2.335 (theory 2.326608337386675)  psi 2.3013081952666 (theory 1.7471487949289954)  travel 10.524  yaw -4.60
+phi    50: accel  1.842 (theory 1.8331876381259005)  psi 2.8115407902957585 (theory 2.1364605931425533)  travel 8.302  yaw 5.09
+phi    60: accel  1.268 (theory 1.258373044899952)  psi 3.400016786120382 (theory 2.481987476561231)  travel 5.714  yaw 1.19
+phi    70: accel  0.627 (theory 0.6180619680404308)  psi 4.178195895208603 (theory 2.764514420371247)  travel 2.827  yaw 1.49
+phi    75: accel  0.289 (theory 0.2788876473720278)  psi 4.5622494612374425 (theory 2.8754538891118666)  travel 1.303  yaw 1.29
+phi    80: accel  0.000 (theory None)  psi 9.373724849542896 (theory None)  travel 0.001  yaw 0.00
+phi    85: accel -0.000 (theory None)  psi -5.0 (theory None)  travel 0.000  yaw 0.00
+phi    90: accel  0.000 (theory None)  psi 180.0 (theory None)  travel 0.000  yaw 0.00
+== two-grain blend
+theta   0: d 1.000 mu_t 0.100 mu_b 1.000  accel 2.432 (theory 2.433379145033834)  beta -0.00 (theory 0.0)  yaw -0.00
+theta  15: d 0.833 mu_t 0.133 mu_b 0.883  accel 2.103 (theory 2.0991074639311718)  beta 7.09 (theory 7.05171944870894)  yaw -1.39
+theta  30: d 0.667 mu_t 0.167 mu_b 0.767  accel 1.709 (theory 1.7155465462250616)  beta 13.40 (theory 13.53706021296808)  yaw 2.97
+theta  45: d 0.500 mu_t 0.200 mu_b 0.650  accel 1.259 (theory 1.2962122324292182)  beta 18.82 (theory 18.893471187525403)  yaw -1.16
+theta  60: d 0.333 mu_t 0.233 mu_b 0.533  accel 0.917 (theory 0.8738054428995734)  beta 20.99 (theory 21.720110123793674)  yaw 0.68
+theta  75: d 0.167 mu_t 0.267 mu_b 0.417  accel 0.542 (theory 0.5427029444732799)  beta 16.94 (theory 17.979667110435994)  yaw -3.15
+theta  90: d 0.000 mu_t 0.300 mu_b 0.300  accel 0.590 (theory 0.5897022230518818)  beta -0.00 (theory 0.0)  yaw 0.00
+wrote /workspace/paper/data/accuracy.json
+./run.sh paper/experiments/exp_accuracy.py  0.85s user 1.98s system 5% cpu 55.894 total
