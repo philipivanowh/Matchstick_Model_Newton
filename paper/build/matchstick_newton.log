@@ -1005,11 +1005,11 @@ Package microtype Info: Loading generic protrusion settings for font family
 Requested font "[lmmono9-regular]:" at 9.0pt
  -> lmmono9-regular
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 178.
+put line 179.
 Requested font "ntx-Bold-tlf-ot1" at 9.0pt
  -> ntx-Bold-tlf-ot1
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 8.0pt on input line 183.
+(Font)              scaled to size 8.0pt on input line 184.
 Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 ;+tnum;+lnum;mapping=tex-text;" at 8.0pt
  -> TeXGyreTermesX-Regular.otf
@@ -1018,7 +1018,7 @@ Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 File: figures/accuracy.pdf Graphic file (type pdf)
 <use figures/accuracy.pdf>
 
-Underfull \hbox (badness 1629) in paragraph at lines 260--270
+Underfull \hbox (badness 1629) in paragraph at lines 263--273
 \TU/TeXGyreTermesX(0)/m/n/10 which runs from $[] \OML/ntxmi/m/it/10 ^^V[] \U/nt
 xmia/m/it/10 = \OT1/minntx/m/n/10 5\OML/ntxmi/m/it/10 :\OT1/minntx/m/n/10 7[]$ 
 \TU/TeXGyreTermesX(0)/m/n/10 along the grain to
@@ -1028,18 +1028,14 @@ xmia/m/it/10 = \OT1/minntx/m/n/10 5\OML/ntxmi/m/it/10 :\OT1/minntx/m/n/10 7[]$
 File: figures/fields.pdf Graphic file (type pdf)
 <use figures/fields.pdf>
 
-Underfull \hbox (badness 2221) in paragraph at lines 329--333
+Underfull \hbox (badness 2221) in paragraph at lines 335--339
 [] []\TU/TeXGyreTermesX(0)/b/n/10 Steering.[] \TU/TeXGyreTermesX(0)/m/n/10 Figu
 res [][]1[][]a and [][]3[][] reproduce the steering be-
  []
 
-
-Underfull \vbox (badness 3746) has occurred while \output is active []
-
 File: figures/ski.pdf Graphic file (type pdf)
 <use figures/ski.pdf>
- [4]
-(matchstick_newton.bbl
+[4] [5] (matchstick_newton.bbl
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
 (Font)              scaled to size 8.0pt on input line 1.
 Requested font "[TeXGyreTermesX-Bold.otf]/OT:script=latn;language=dflt;-ss05;+t
@@ -1112,7 +1108,7 @@ Underfull \hbox (badness 1558) in paragraph at lines 44--47
 [][][] [] [] [] [][][][][][] [] [][][] []
  []
 
-[5]
+
 Underfull \hbox (badness 1231) in paragraph at lines 69--73
 []\TU/TeXGyreTermesX(0)/m/n/8 The Newton Contributors.  Newton: GPU-accelerated
  physics simula-
@@ -1130,4 +1126,4 @@ Underfull \hbox (badness 1248) in paragraph at lines 69--73
 Package rerunfilecheck Info: File `matchstick_newton.out' has not changed.
 (rerunfilecheck)             Checksum: 5DA5259A0D5CA35831813449FA90799C;682.
  )
-Output written on matchstick_newton.xdv (6 pages, 266004 bytes).
+Output written on matchstick_newton.xdv (6 pages, 278744 bytes).

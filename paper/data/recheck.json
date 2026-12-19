@@ -1,0 +1,49 @@
+{
+ "tests_without_kernel": {
+  "tests": 15,
+  "failed": [
+   "0)",
+   "test_mesh_grain_decides_how_a_mesh_slides",
+   "test_texture_material_sets_the_friction_under_a_body"
+  ]
+ },
+ "suzanne_tilt": {
+  "none": {
+   "max_tilt": 0.22149932596050811,
+   "tips_at": null
+  },
+  "crown-chin": {
+   "max_tilt": 0.30337362495430303,
+   "tips_at": null
+  },
+  "rings": {
+   "max_tilt": 0.17360969495026268,
+   "tips_at": null
+  },
+  "diagonal": {
+   "max_tilt": 0.2697315475546083,
+   "tips_at": null,
+   "grain_angle": {
+    "start": 45.01105443705568,
+    "end": 71.64160801370065,
+    "max": 76.12646702053561,
+    "times": [
+     0.0,
+     0.6666666666666666,
+     1.3333333333333333,
+     2.0,
+     2.6666666666666665,
+     3.3333333333333335
+    ],
+    "values": [
+     45.01105443705568,
+     48.16945154301122,
+     57.465125587130586,
+     69.0684579242106,
+     75.8535329318392,
+     73.33940761507347
+    ]
+   }
+  }
+ }
+}
