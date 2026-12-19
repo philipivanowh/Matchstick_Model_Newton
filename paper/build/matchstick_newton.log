@@ -751,27 +751,27 @@ LaTeX Info: Redefining \nameref on input line 39.
 \openout3 = `matchstick_newton.out'.
 
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 17.28pt on input line 76.
+(Font)              scaled to size 17.28pt on input line 77.
 Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 ;+tnum;+lnum;mapping=tex-text;" at 17.28pt
  -> TeXGyreTermesX-Regular.otf
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 14.4pt on input line 76.
+(Font)              scaled to size 14.4pt on input line 77.
 Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 ;+tnum;+lnum;mapping=tex-text;" at 14.4pt
  -> TeXGyreTermesX-Regular.otf
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
-(Font)              scaled to size 14.4pt on input line 76.
+(Font)              scaled to size 14.4pt on input line 77.
 Requested font "[TeXGyreTermesX-Bold.otf]/OT:script=latn;language=dflt;-ss05;+t
 num;+lnum;mapping=tex-text;" at 14.4pt
  -> TeXGyreTermesX-Bold.otf
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 12.0pt on input line 76.
+(Font)              scaled to size 12.0pt on input line 77.
 Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 ;+tnum;+lnum;mapping=tex-text;" at 12.0pt
  -> TeXGyreTermesX-Regular.otf
 LaTeX Font Info:    Trying to load font information for OT1+minntx on input lin
-e 76.
+e 77.
  (ot1minntx.fd
 File: ot1minntx.fd 2022/01/20 v1.0 font definition file for OT1/minntx
 )
@@ -804,7 +804,7 @@ Requested font "ntxexx" at 8.8pt
 Requested font "ntxexx" at 6.6pt
  -> ntxexx
 LaTeX Font Info:    Trying to load font information for U+ntxmia on input line 
-76.
+77.
  (untxmia.fd
 File: untxmia.fd 2018/04/14 Fontinst v1.933 font definitions for U/ntxmia.
 )
@@ -815,7 +815,7 @@ Requested font "ntxmia" at 8.8pt
 Requested font "ntxmia" at 6.6pt
  -> ntxmia
 LaTeX Font Info:    Trying to load font information for U+ntxsym on input line 
-76.
+77.
  (untxsym.fd
 File: untxsym.fd 2015/03/20 Fontinst v1.933 font definitions for U/ntxsym.
 )
@@ -826,7 +826,7 @@ Requested font "ntxsym" at 8.8pt
 Requested font "ntxsym" at 6.6pt
  -> ntxsym
 LaTeX Font Info:    Trying to load font information for U+ntxsyc on input line 
-76.
+77.
  (untxsyc.fd
 File: untxsyc.fd 2012/04/12 Fontinst v1.933 font definitions for U/ntxsyc.
 )
@@ -843,12 +843,12 @@ Requested font "ntxexa" at 8.8pt
 Requested font "ntxexa" at 6.6pt
  -> ntxexa
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 9.0pt on input line 76.
+(Font)              scaled to size 9.0pt on input line 77.
 Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 ;+tnum;+lnum;mapping=tex-text;" at 9.0pt
  -> TeXGyreTermesX-Regular.otf
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
-(Font)              scaled to size 9.0pt on input line 76.
+(Font)              scaled to size 9.0pt on input line 77.
 Requested font "[TeXGyreTermesX-Bold.otf]/OT:script=latn;language=dflt;-ss05;+t
 num;+lnum;mapping=tex-text;" at 9.0pt
  -> TeXGyreTermesX-Bold.otf
@@ -909,16 +909,16 @@ File: figures/render_ski.png Graphic file (type bmp)
 
 
 Package caption Warning: The option `hypcap=true' will be ignored for this
-(caption)                particular \caption on input line 76.
+(caption)                particular \caption on input line 77.
 See the caption package documentation for explanation.
 
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
-(Font)              scaled to size 10.0pt on input line 78.
+(Font)              scaled to size 10.0pt on input line 79.
 Requested font "[TeXGyreTermesX-Bold.otf]/OT:script=latn;language=dflt;-ss05;+t
 num;+lnum;mapping=tex-text;" at 10.0pt
  -> TeXGyreTermesX-Bold.otf
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/b/n' will be
-(Font)              scaled to size 12.0pt on input line 78.
+(Font)              scaled to size 12.0pt on input line 79.
 Requested font "[TeXGyreTermesX-Bold.otf]/OT:script=latn;language=dflt;-ss05;+t
 num;+lnum;mapping=tex-text;" at 12.0pt
  -> TeXGyreTermesX-Bold.otf
@@ -1005,11 +1005,11 @@ Package microtype Info: Loading generic protrusion settings for font family
 Requested font "[lmmono9-regular]:" at 9.0pt
  -> lmmono9-regular
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 179.
+put line 180.
 Requested font "ntx-Bold-tlf-ot1" at 9.0pt
  -> ntx-Bold-tlf-ot1
 LaTeX Font Info:    Font shape `TU/TeXGyreTermesX(0)/m/n' will be
-(Font)              scaled to size 8.0pt on input line 184.
+(Font)              scaled to size 8.0pt on input line 185.
 Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 ;+tnum;+lnum;mapping=tex-text;" at 8.0pt
  -> TeXGyreTermesX-Regular.otf
@@ -1018,7 +1018,7 @@ Requested font "[TeXGyreTermesX-Regular.otf]/OT:script=latn;language=dflt;-ss05
 File: figures/accuracy.pdf Graphic file (type pdf)
 <use figures/accuracy.pdf>
 
-Underfull \hbox (badness 1629) in paragraph at lines 263--273
+Underfull \hbox (badness 1629) in paragraph at lines 264--274
 \TU/TeXGyreTermesX(0)/m/n/10 which runs from $[] \OML/ntxmi/m/it/10 ^^V[] \U/nt
 xmia/m/it/10 = \OT1/minntx/m/n/10 5\OML/ntxmi/m/it/10 :\OT1/minntx/m/n/10 7[]$ 
 \TU/TeXGyreTermesX(0)/m/n/10 along the grain to
@@ -1028,7 +1028,7 @@ xmia/m/it/10 = \OT1/minntx/m/n/10 5\OML/ntxmi/m/it/10 :\OT1/minntx/m/n/10 7[]$
 File: figures/fields.pdf Graphic file (type pdf)
 <use figures/fields.pdf>
 
-Underfull \hbox (badness 2221) in paragraph at lines 335--339
+Underfull \hbox (badness 2221) in paragraph at lines 336--340
 [] []\TU/TeXGyreTermesX(0)/b/n/10 Steering.[] \TU/TeXGyreTermesX(0)/m/n/10 Figu
 res [][]1[][]a and [][]3[][] reproduce the steering be-
  []
@@ -1126,4 +1126,4 @@ Underfull \hbox (badness 1248) in paragraph at lines 69--73
 Package rerunfilecheck Info: File `matchstick_newton.out' has not changed.
 (rerunfilecheck)             Checksum: 5DA5259A0D5CA35831813449FA90799C;682.
  )
-Output written on matchstick_newton.xdv (6 pages, 278744 bytes).
+Output written on matchstick_newton.xdv (6 pages, 281536 bytes).

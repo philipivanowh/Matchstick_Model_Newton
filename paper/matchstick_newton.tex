@@ -352,8 +352,10 @@ A grain texture on a $15^\circ$ slope, $80\times240$\,m at 4 texels per metre, m
 a 40\,m wavelength. Groomed snow has grain along the piste ($\mu,\muAt,\muAb=0.35,0.04,0.9$), powder has none, so the
 skis' grain sets its cone ($0.5,0.15,1.2$), and ice patches are slippery in every direction ($0.05,0.02,0.12$). Each
 ski has grain along its length. An autopilot only twists the skis toward the piste's heading; grip across the skis
-does the steering. With matchstick friction the skier passes all 10 gates in 41.6\,s of simulated time. With round
-friction equal to each surface's along-grain coefficient, the same autopilot passes none: the skier cannot turn and
+does the steering. Two game shortcuts keep the course playable: air drag caps the speed near 15\,m/s, and the centre of
+mass sits at ski level so that carving cannot tip the skier over. With matchstick friction the skier passes all 10
+gates in 41.6\,s of simulated time. With round friction equal to each surface's along-grain coefficient, which keeps
+the glide along the skis but removes their grip across them, the same autopilot passes none: the skier cannot turn and
 spans 0.6\,m sideways against the piste's 12\,m (Figures~\ref{fig:teaser}c and~\ref{fig:ski}). At $\Delta t=1/60$\,s a
 step takes about 15\,ms, slightly faster than real time.
 
